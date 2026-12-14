@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "downloadUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3MixReplayOBS-Setup.exe",
   "zipUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3mix-replay-obs-0.1.0-windows-x64.zip",
-  "sha256Zip": "D5681FF62BA559EF8134532EF501DFAFE01C4F29C2CB189163135263E64D2AD5",
-  "sha256Setup": "68BD3147C08EB241866B09A46689696AAF7170FF11D6A5F225036D86D2D7034B",
-  "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC, Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), controle remoto HTTP, exportacao MP4, verificador de atualizacoes.",
+  "sha256Zip": "CC85A6548AAF0729716341A18CA68CFDE457A38246251FFF2A67F5A7F2AA85AC",
+  "sha256Setup": "4FBF1EC2C0BF21F6222F0805F5CFAAF6EEE803DC42F0C0E7C62371F7A634182E",
+  "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC, Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), controle remoto HTTP, exportacao MP4, verificador de atualizacoes. Inclui utilitario make-replay-test-collection.ps1 (colecao multicam de teste com videos locais em loop).",
   "mandatory": false
 }
