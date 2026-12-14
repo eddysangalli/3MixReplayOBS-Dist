@@ -13,8 +13,10 @@ O **código-fonte** vive no repositório **privado**
 2. Execute como administrador e aponte para a pasta do OBS Studio 33
    (padrão `C:\Program Files\obs-studio`).
 3. Abra o OBS: o plugin aparece em **Painéis → 3Mix Replay**.
-   Alternativa manual: baixe o `.zip`, feche o OBS e extraia sobre a pasta
-   do OBS (cria `plugins\3mix-replay-obs\`).
+   Alternativa manual (sem instalador): feche o OBS, baixe o `.zip` e copie a
+   pasta `3mix-replay-obs` para `C:\ProgramData\obs-studio\plugins\`
+   (o OBS 33 instalado procura plugins lá; no modo portátil, copie para
+   `plugins\` na raiz da pasta portátil do OBS).
 
 ## Atualizações automáticas (só aviso)
 
