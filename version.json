@@ -3,7 +3,7 @@
   "downloadUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3MixReplayOBS-Setup.exe",
   "zipUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3mix-replay-obs-0.1.0-windows-x64.zip",
   "sha256Zip": "B4A65FDEB77E2BCDD4563709A81C49710E1E3DC02768CC4BB139020C7C2D4327",
-  "sha256Setup": "FB055563D8AA43BEA4124CF5F348D1A41F4FA17EE47E4B2D547D7C8D7342C634",
+  "sha256Setup": "68BD3147C08EB241866B09A46689696AAF7170FF11D6A5F225036D86D2D7034B",
   "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC, Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), controle remoto HTTP, exportacao MP4, verificador de atualizacoes.",
   "mandatory": false
 }
