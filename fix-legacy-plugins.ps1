@@ -55,12 +55,12 @@ Write-Host "OBS alvo: $ObsDefault" -ForegroundColor Cyan
 Write-Host "Destino novo: $NewRoot" -ForegroundColor Cyan
 
 # Collect legacy plugin folders: each entry = @{ BinDir; FolderName; Dlls[]; DataDir }
-$plugins = @()
+$script:plugins = @()
 function Add-PluginFolder([string]$BinDir, [string]$FolderName, [string]$DataDir) {
     if (-not (Test-Path $BinDir)) { return }
     $dlls = @(Get-ChildItem -Filter *.dll -Path $BinDir -File -ErrorAction SilentlyContinue)
     if ($dlls.Count -eq 0) { return }
-    $plugins += [PSCustomObject]@{ BinDir = $BinDir; FolderName = $FolderName; Dlls = $dlls; DataDir = $DataDir }
+    $script:plugins += [PSCustomObject]@{ BinDir = $BinDir; FolderName = $FolderName; Dlls = $dlls; DataDir = $DataDir }
 }
 
 # Layout A: C:\ProgramData\obs-studio\plugins\<Folder>\bin\64bit (legacy system)
