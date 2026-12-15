@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "downloadUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3MixReplayOBS-Setup.exe",
   "zipUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3mix-replay-obs-0.1.0-windows-x64.zip",
-  "sha256Zip": "4A866ACD22B5B6A094903AB14AAE13D0FB125014D2895985FBEDDF586E84F5D9",
-  "sha256Setup": "01FBB043A07E9CB29BDE1F6DF2961A200F2A852D6C63161052A31301FDC3FF67",
-  "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC, Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), controle remoto HTTP, exportacao MP4, verificador de atualizacoes. Inclui utilitario make-replay-test-collection.ps1 (colecao multicam de teste com videos locais em loop).",
+  "sha256Zip": "F2EBCB289ADD99905103107152ACE3E2F53933D792D8F2EF86E879B4FADFB5DE",
+  "sha256Setup": "A6C1398C4FA03972EF8E490032396B622EDF1869FA66EF8A45C85FB15B733D13",
+  "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC (filtro + texrender p/ cameras fora da cena), Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), BOTAO REC do buffer (padrao desligado), cenas LIVE<->REPLAY automaticas com stinger configuravel, controle remoto HTTP, exportacao MP4, atualizacoes via GitHub. Inclui make-replay-test-collection.ps1 (cria cenas do zero: LIVE/Camera 1-4/REPLAY + stinger).",
   "mandatory": false
 }

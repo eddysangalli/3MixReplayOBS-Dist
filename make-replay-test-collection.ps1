@@ -713,4 +713,4 @@ if ($StingerPath) { $lines += "setting|stingerTransitionName|3Mix Stinger" }
 [IO.File]::AppendAllText($statePath, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
 Write-Host "Preset aplicado em $statePath (cameras armadas)" -ForegroundColor Green
 
-Write-Host "`nPronto. Abra o OBS, escolha a colecao '$CollectionName' no menu Colecao de cenas (topo),`ndepois abra Paineis > 3Mix Replay: as cameras CAM ja vem armadas com tally verde.`nTeste: espere o buffer encher alguns segundos, marque um lance e aperte play." -ForegroundColor Green
+Write-Host "`nPronto. Abra o OBS, escolha a colecao '$CollectionName' no menu Colecao de cenas (topo),`ndepois abra Paineis > 3Mix Replay: as cameras ja vem ARMADAS (mapeadas).`nO buffer comeca DESLIGADO por padrao: aperte o botao REC no topo do dock (BUFFER PARADO -> GRAVANDO),`nespere encher alguns segundos, marque um lance e aperte TAKE. Corte entre Camera 1..N no OBS a vontade." -ForegroundColor Green
