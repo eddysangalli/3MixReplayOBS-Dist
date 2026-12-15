@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "0.3.1",
-    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.1/3MixReplayOBS-Setup.exe",
-    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.1/3mix-replay-obs-0.3.1-windows-x64.zip",
-    "sha256Zip":  "B02033DF86405709927A5296476A85DCFC5C08CB15842471BDF4C883E7FF7B33",
-    "sha256Setup":  "1346CA1EAC0ABA2BB80870C3347435C8C690B1F36BC8F48442EC58A8C802C4FC",
-    "notes":  "v0.3.1 - Hotkeys OBS para os 8 slots do Shotbox (recall direto). - Detector de cortes/descontinuidades (GH#48, nucleo): nunca sintetiza entre corte/gap/regressao/mudanca de resolucao, no framePair do scheduler e no frameForPlayer; fallback explicito \"Corte detectado\". - Integracao do refactor de thread-safety GH#60 (stateM_, snapshots, lifecycle do scheduler, callbacks fora de lock) compilando com a suite completa (85 checks).",
+    "version":  "0.3.2",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.2/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.2/3mix-replay-obs-0.3.2-windows-x64.zip",
+    "sha256Zip":  "24C9701253C2D9CD404A762889E8687B499B937BE17EDD6EF5DC56C8CF12050B",
+    "sha256Setup":  "FF07E3F35E25A1DCB3E5CE22111710955B733D8C9E00F2F30AB02C30D9212C47",
+    "notes":  "v0.3.2 - Integracao do hardening de thread-safety GH#60 (ownership stateM_, snapshots, lifecycle do scheduler, callbacks fora de lock) com reconciliacao de assinaturas; E2E completo reverde apos integracao.",
     "mandatory":  false
 }
