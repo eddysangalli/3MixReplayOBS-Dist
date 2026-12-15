@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "0.2.0",
-    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.0/3MixReplayOBS-Setup.exe",
-    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.0/3mix-replay-obs-0.2.0-windows-x64.zip",
-    "sha256Zip":  "AAA06180AD0A9894F5FEEA83A2E54CB3DF8FEB3B5B8824ED8E1F40EBCF5109D5",
-    "sha256Setup":  "8EE7A9707374B18F4853611B33E2B390E3459837E501CAB5A9DC322761FE776C",
-    "notes":  "v0.2.0 - Botao REC do buffer (padrao desligado): liga/desliga a captura do buffer de replay; comando remoto Replay.BufferRecord + hotkey. - Cenas automaticas LIVE \u003c-\u003e REPLAY: TAKE/playlist troca pra cena do replay e volta ao fim (autoReturn), com stinger configuravel (arquivo no SETUP ou transicao OBS existente). - Captura texrender de cameras fora da cena ativa: corte entre Camera 1..4 no OBS sem perder o buffer das outras cameras.",
+    "version":  "0.2.1",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.1/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.1/3mix-replay-obs-0.2.1-windows-x64.zip",
+    "sha256Zip":  "BBFA589C67DA8EA5989AFA1ECDC1E62518ED77353A9CC0557CC3A967E1D4C268",
+    "sha256Setup":  "9570FE04B01A4D5B411BCD449C09390EABBA59515B16A2A4BA2D29E538B06821",
+    "notes":  "v0.2.1 - UX do REC: com o buffer parado, IN/OUT/SALVAR e botoes -5s..-30s ficam desabilitados (remoto tambem bloqueia com buffer_record_off) e o multiview apaga (sem quadro congelado fingindo ao vivo); tiles voltam sozinhos ao religar. - Fix texrender: gs_texrender_reset antes de cada begin (OBS 33 marcava rendered e recusava reuso) -- captura de cameras fora da cena ativa agora e continua. - Sequencia: TAKE com 2+ angulos toca a sequencia inteira no ar; faixa \"Sequencia: ...\" visivel no dock; comando remoto Replay.PlaySequence.",
     "mandatory":  false
 }
