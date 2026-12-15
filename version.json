@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "0.3.5",
-    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.5/3MixReplayOBS-Setup.exe",
-    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.5/3mix-replay-obs-0.3.5-windows-x64.zip",
-    "sha256Zip":  "56CC8F6B5AA11EA84FF903ADE5023987003EAE4BC9FFF0F124469B27DF066B35",
-    "sha256Setup":  "B9045874ADF0BB25D3758EC4C4CAAE5C0F1DAFC5799F2E72698E67D6A9D11DFF",
-    "notes":  "v0.3.5 - Playback (GH#59 completo): DecodeMailbox por consumer com epochs/prioridade/coalescing substituindo o slot unico; SYNC, export e IA com filas proprias; bench de mailbox na suite (221 checks).",
+    "version":  "0.3.6",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.6/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.6/3mix-replay-obs-0.3.6-windows-x64.zip",
+    "sha256Zip":  "50D953A480D759E3F1BC1A476CC6064E083F4730A2569081B2A13D8089004964",
+    "sha256Setup":  "64986116958A35BAE9AE2917BBB12F1CE196801A0085520B117EB02CA681E5F1",
+    "notes":  "v0.3.6 - Planejador temporal (GH#38): cache de slow gera subframes nas fases exatas da velocidade pedida (0.25x -\u003e .25/.5/.75 por par; ate 7/pare), progresso real por frames sinteticos.",
     "mandatory":  false
 }
