@@ -1,9 +1,9 @@
-{
-  "version": "0.1.0",
-  "downloadUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3MixReplayOBS-Setup.exe",
-  "zipUrl": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.1.0/3mix-replay-obs-0.1.0-windows-x64.zip",
-  "sha256Zip": "F2EBCB289ADD99905103107152ACE3E2F53933D792D8F2EF86E879B4FADFB5DE",
-  "sha256Setup": "A6C1398C4FA03972EF8E490032396B622EDF1869FA66EF8A45C85FB15B733D13",
-  "notes": "v0.1.0: plugin nativo OBS 33 - dock Station/Dock/Controller, captura ISO comprimida NVENC (filtro + texrender p/ cameras fora da cena), Players A/B, rampas com editor visual, Super Slow (Blend/Optical Flow/Maxine gated), audio do lance (opt-in), BOTAO REC do buffer (padrao desligado), cenas LIVE<->REPLAY automaticas com stinger configuravel, controle remoto HTTP, exportacao MP4, atualizacoes via GitHub. Inclui make-replay-test-collection.ps1 (cria cenas do zero: LIVE/Camera 1-4/REPLAY + stinger).",
-  "mandatory": false
+﻿{
+    "version":  "0.2.0",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.0/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.0/3mix-replay-obs-0.2.0-windows-x64.zip",
+    "sha256Zip":  "AAA06180AD0A9894F5FEEA83A2E54CB3DF8FEB3B5B8824ED8E1F40EBCF5109D5",
+    "sha256Setup":  "8EE7A9707374B18F4853611B33E2B390E3459837E501CAB5A9DC322761FE776C",
+    "notes":  "v0.2.0 - Botao REC do buffer (padrao desligado): liga/desliga a captura do buffer de replay; comando remoto Replay.BufferRecord + hotkey. - Cenas automaticas LIVE \u003c-\u003e REPLAY: TAKE/playlist troca pra cena do replay e volta ao fim (autoReturn), com stinger configuravel (arquivo no SETUP ou transicao OBS existente). - Captura texrender de cameras fora da cena ativa: corte entre Camera 1..4 no OBS sem perder o buffer das outras cameras.",
+    "mandatory":  false
 }
