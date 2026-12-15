@@ -10,7 +10,11 @@
       * one ffmpeg_source per video, looping = true, restart_on_activate
       * 3Mix Replay A / B / Program sources (3mix_replay_a/b/program)
       * scene "Program": CAMs stacked + Replay A on top (live shows through
-        when the player is empty, replay covers while playing)
+        when the player is empty, replay covers while playing). The stack is
+        REQUIRED for capture: every source must stay active/rendering.
+      * scenes "Ver CAMn": each camera alone for visual preview (Studio Mode
+        preview). Do not stay on them in Program -- other cameras would stop
+        being captured while they are not on screen.
     Based on the proven QA collection template (OBS 33 format).
   - Appends channel presets to %APPDATA%\3MixReplayOBS\state.txt:
       channel|<idx>|<CAMname>|<CAMname>|1|0     (armed)
@@ -570,10 +574,12 @@ if (-not $replayItemTpl) { $replayItemTpl = $itemTpl }
 $newSources = @()
 $items = @()
 
+$camUuids = @{}
 for ($i = 0; $i -lt $videos.Count; $i++) {
     $s = CloneObj $mediaTpl
     $s.name = $camNames[$i]
     $s.uuid = NewUuid
+    $camUuids[$camNames[$i]] = $s.uuid
     $s.settings.local_file = $videos[$i].FullName
     $s.settings.looping = $true
     $s.settings.restart_on_activate = $true
@@ -615,11 +621,31 @@ $scene.settings.items = @($items)
 $scene.settings.id_counter = $items.Count + 5
 $newSources += $scene
 
+# Per-camera PREVIEW scenes ("Ver CAMn"): same source instance shown alone,
+# for visual checking in Studio Mode preview. They do NOT replace Program:
+# capture needs every source active, which only the Program stack guarantees
+# (a source in a non-active scene renders no frames). Use them via Studio
+# Mode preview, or switch back to Program right after checking.
+$sceneOrder = @([PSCustomObject]@{ name = 'Program' })
+foreach ($camName in $camNames) {
+    $vs = CloneObj $sceneTpl
+    $vs.name = "Ver $camName"
+    $vs.uuid = NewUuid
+    $vit = CloneObj $itemTpl
+    $vit.name = $camName
+    $vit.source_uuid = $camUuids[$camName]
+    $vit.visible = $true
+    $vs.settings.items = @($vit)
+    $vs.settings.id_counter = 5
+    $newSources += $vs
+    $sceneOrder += [PSCustomObject]@{ name = "Ver $camName" }
+}
+
 $tpl.sources = @($newSources)
 $tpl.name = $CollectionName
 $tpl.current_scene = 'Program'
 if ($tpl.PSObject.Properties.Name -contains 'current_program_scene') { $tpl.current_program_scene = 'Program' }
-$tpl.scene_order = @([PSCustomObject]@{ name = 'Program' })
+$tpl.scene_order = @($sceneOrder)
 
 # ---- write collection ----
 New-Item -ItemType Directory -Force -Path $scenesDir | Out-Null
