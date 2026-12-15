@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "0.2.1",
-    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.1/3MixReplayOBS-Setup.exe",
-    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.2.1/3mix-replay-obs-0.2.1-windows-x64.zip",
-    "sha256Zip":  "BBFA589C67DA8EA5989AFA1ECDC1E62518ED77353A9CC0557CC3A967E1D4C268",
-    "sha256Setup":  "9570FE04B01A4D5B411BCD449C09390EABBA59515B16A2A4BA2D29E538B06821",
-    "notes":  "v0.2.1 - UX do REC: com o buffer parado, IN/OUT/SALVAR e botoes -5s..-30s ficam desabilitados (remoto tambem bloqueia com buffer_record_off) e o multiview apaga (sem quadro congelado fingindo ao vivo); tiles voltam sozinhos ao religar. - Fix texrender: gs_texrender_reset antes de cada begin (OBS 33 marcava rendered e recusava reuso) -- captura de cameras fora da cena ativa agora e continua. - Sequencia: TAKE com 2+ angulos toca a sequencia inteira no ar; faixa \"Sequencia: ...\" visivel no dock; comando remoto Replay.PlaySequence.",
+    "version":  "0.3.0",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.0/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.0/3mix-replay-obs-0.3.0-windows-x64.zip",
+    "sha256Zip":  "85917609E181C16EF3437C9A318B70E9D55FD7080CA6930BBF2A9DD49F31C517",
+    "sha256Setup":  "7CA3F75837D98ABBEB39299827B16BBB6E996CBFACF020967900C3ADC230DF46",
+    "notes":  "v0.3.0 - Lever continuo -400%..+400% (shuttle do core com clamps/time-stretch seguro; reverso toca ate o IN), presets de velocidade do slow desacoplados do transporte (SETUP, padrao 25%). - Shotbox 8 slots (grava/toca/limpa, persistido), keywords por lance + busca, preset de angulos/slow antes de salvar (vale p/ IN/OUT, botoes -5s..-30s e remoto). - Flatten de playlist para MP4 (re-encode H.264 + AAC varispeed, snapshot/restauracao do player scratch, cancelavel) + manifesto JSON/EDL ao lado do arquivo.",
     "mandatory":  false
 }
