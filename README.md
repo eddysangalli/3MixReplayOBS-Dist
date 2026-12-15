@@ -29,5 +29,7 @@ atualização é instalada automaticamente sem o seu clique.
 
 - Windows 10/11 x64
 - OBS Studio 33.0.0 ou mais novo
-- Sem GPU NVIDIA para o replay convencional; Super Slow por IA exige
-  Optical Flow (Turing+) ou Maxine (RTX 40/50) — o plugin detecta e avisa.
+- Sem GPU NVIDIA para o replay convencional e para o Super Slow por Blend (CPU).
+  Optical Flow/Maxine (IA) estão em desenvolvimento: exigirão RTX Turing+/40-50
+  com os SDKs oficiais instalados (não incluídos) — hoje o modo Auto usa Blend
+  e o log/preflight avisam o motivo.
