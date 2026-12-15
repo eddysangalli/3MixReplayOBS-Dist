@@ -9,12 +9,23 @@
   - Writes %APPDATA%\obs-studio\basic\scenes\<CollectionName>.json with:
       * one ffmpeg_source per video, looping = true, restart_on_activate
       * 3Mix Replay A / B / Program sources (3mix_replay_a/b/program)
-      * scene "Program": CAMs stacked + Replay A on top (live shows through
-        when the player is empty, replay covers while playing). The stack is
-        REQUIRED for capture: every source must stay active/rendering.
-      * scenes "Ver CAMn": each camera alone for visual preview (Studio Mode
-        preview). Do not stay on them in Program -- other cameras would stop
-        being captured while they are not on screen.
+      * scene "LIVE": CAMs stacked (every source stays active/rendering --
+        REQUIRED for capture). This is the program scene between replays.
+      * scene "REPLAY": only the "3Mix Replay Program" source. The plugin
+        auto-switches OBS LIVE -> REPLAY when a replay goes on air (TAKE /
+        playlist) and back to LIVE when it ends (autoReturnToLive), using
+        the configured stinger transition when one is set.
+      * scenes "Camera 1..N" (one camera each; ASCII names on purpose so
+        remote/automation scene switching always matches): for cutting in
+        OBS like a normal football broadcast. The plugin's texrender polling
+        keeps capturing every armed camera even when it is not on screen, so
+        cutting scenes does not starve the replay buffer (audio follows the
+        capture filter and only arrives while the source is rendered).
+      * optional -StingerPath <video>: embeds a "3Mix Stinger" stinger
+        transition (obs_stinger_transition) in the collection, selects it as
+        current transition and tells the plugin to use it for LIVE<->REPLAY
+        switching. Create everything from scratch with one command:
+          -VideoDir D:\VMIX\marcados -StingerPath D:\stingers\meu-stinger.mp4
     Based on the proven QA collection template (OBS 33 format).
   - Appends channel presets to %APPDATA%\3MixReplayOBS\state.txt:
       channel|<idx>|<CAMname>|<CAMname>|1|0     (armed)
@@ -34,6 +45,7 @@
 param(
     [string]$VideoDir = "D:\VMIX\marcados",
     [string]$CollectionName = "3MixReplayTest4Cam",
+    [string]$StingerPath = "",
     [switch]$DryRun,
     [string]$ObsScenesDirOverride = "",
     [string]$StateDirOverride = ""
@@ -608,28 +620,35 @@ foreach ($rd in $replayDefs) {
     $newSources += $s
 }
 
-# Replay A on top of the stack in Program (idle = live shows through;
-# playing = replay covers program, same behavior as the QA collection).
-$rit = CloneObj $replayItemTpl
-$rit.name = '3Mix Replay A'
-$rit.source_uuid = $replayUuids['3Mix Replay A']
-$rit.visible = $true
-$items += $rit
-
+# LIVE scene: camera stack only (all sources rendering = capture works).
+# The plugin auto-switches LIVE <-> REPLAY while a replay is on air.
 $scene = CloneObj $sceneTpl
+$scene.name = 'LIVE'
 $scene.settings.items = @($items)
 $scene.settings.id_counter = $items.Count + 5
 $newSources += $scene
 
-# Per-camera PREVIEW scenes ("Ver CAMn"): same source instance shown alone,
-# for visual checking in Studio Mode preview. They do NOT replace Program:
-# capture needs every source active, which only the Program stack guarantees
-# (a source in a non-active scene renders no frames). Use them via Studio
-# Mode preview, or switch back to Program right after checking.
-$sceneOrder = @([PSCustomObject]@{ name = 'Program' })
-foreach ($camName in $camNames) {
+# REPLAY scene: only the replay Program source (mirrors Player A), fullscreen.
+$replayScene = CloneObj $sceneTpl
+$replayScene.name = 'REPLAY'
+$pit = CloneObj $replayItemTpl
+$pit.name = '3Mix Replay Program'
+$pit.source_uuid = $replayUuids['3Mix Replay Program']
+$pit.visible = $true
+$replayScene.settings.items = @($pit)
+$replayScene.settings.id_counter = 5
+$newSources += $replayScene
+
+# Per-camera scenes ("Câmera N"): same source instance alone, for cutting
+# between cameras in OBS like a normal broadcast. Capture of off-screen
+# cameras is handled by the plugin's texrender polling (filter path covers
+# whichever source is on screen); LIVE remains the all-active stack scene.
+$sceneOrder = @([PSCustomObject]@{ name = 'LIVE' }, [PSCustomObject]@{ name = 'REPLAY' })
+for ($ci = 0; $ci -lt $camNames.Count; $ci++) {
+    $camName = $camNames[$ci]
+    $sceneName = "Camera $($ci + 1)" # ASCII on purpose: accented names break byte matching via remote/HTTP
     $vs = CloneObj $sceneTpl
-    $vs.name = "Ver $camName"
+    $vs.name = $sceneName
     $vs.uuid = NewUuid
     $vit = CloneObj $itemTpl
     $vit.name = $camName
@@ -638,13 +657,34 @@ foreach ($camName in $camNames) {
     $vs.settings.items = @($vit)
     $vs.settings.id_counter = 5
     $newSources += $vs
-    $sceneOrder += [PSCustomObject]@{ name = "Ver $camName" }
+    $sceneOrder += [PSCustomObject]@{ name = $sceneName }
+}
+
+if ($StingerPath -and -not (Test-Path $StingerPath)) {
+    Write-Host "Stinger nao encontrado: $StingerPath (seguindo sem stinger)" -ForegroundColor Yellow
+    $StingerPath = ""
+}
+if ($StingerPath) {
+    $tpl.transitions = @(
+        [PSCustomObject]@{
+            name = "3Mix Stinger"
+            id   = "obs_stinger_transition"
+            settings = [PSCustomObject]@{
+                path = $StingerPath
+                transition_point = 250
+                tp_type = 0
+                hw_decode = $false
+            }
+        }
+    )
+    $tpl.current_transition = "3Mix Stinger"
+    Write-Host "Stinger embutido na colecao: $StingerPath" -ForegroundColor Green
 }
 
 $tpl.sources = @($newSources)
 $tpl.name = $CollectionName
-$tpl.current_scene = 'Program'
-if ($tpl.PSObject.Properties.Name -contains 'current_program_scene') { $tpl.current_program_scene = 'Program' }
+$tpl.current_scene = 'LIVE'
+if ($tpl.PSObject.Properties.Name -contains 'current_program_scene') { $tpl.current_program_scene = 'LIVE' }
 $tpl.scene_order = @($sceneOrder)
 
 # ---- write collection ----
@@ -666,7 +706,10 @@ $lines += "# preset make-replay-test-collection $(Get-Date -Format yyyyMMdd-HHmm
 for ($i = 0; $i -lt $camNames.Count; $i++) {
     $lines += "channel|$i|$($camNames[$i])|$($camNames[$i])|1|0"
 }
-$lines += "liveScene|Program"
+$lines += "liveScene|LIVE"
+$lines += "setting|replaySceneName|REPLAY"
+$lines += "setting|autoReturnToLive|1"
+if ($StingerPath) { $lines += "setting|stingerTransitionName|3Mix Stinger" }
 [IO.File]::AppendAllText($statePath, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
 Write-Host "Preset aplicado em $statePath (cameras armadas)" -ForegroundColor Green
 
