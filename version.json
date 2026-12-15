@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "0.3.3",
-    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.3/3MixReplayOBS-Setup.exe",
-    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.3/3mix-replay-obs-0.3.3-windows-x64.zip",
-    "sha256Zip":  "2ACA80CA9657F952F541E161FAB9C1FCFAA0C36F01EE6590F8474576A576E78C",
-    "sha256Setup":  "D23A89626A34EBD11FFF17698901805CEB2CD8E02B7E15CDCC54ECD9504BF35A",
-    "notes":  "v0.3.3 - Playback (GH#59 parcial): mailbox de decode assincrono por consumer (p0/p1/sync) no CompressedBuffer -- Program, monitores, SYNC e export nao disputam mais o mesmo pendingTs_/latest_; fallback sincrono inalterado.",
+    "version":  "0.3.4",
+    "downloadUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.4/3MixReplayOBS-Setup.exe",
+    "zipUrl":  "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.3.4/3mix-replay-obs-0.3.4-windows-x64.zip",
+    "sha256Zip":  "7912A4D30A60F3C51D7CD5EAC64240E0F672832452952C376AD89D23C72A62D3",
+    "sha256Setup":  "DAE1472C807191B86709832AE2054565602A3931D0BC5B03A7E849F6A40B96A1",
+    "notes":  "v0.3.4 - Hardening de thread-safety GH#60 integrado (ownership stateM_, snapshots, lifecycle do scheduler, captura sincronizada) + auditoria documentada (docs/thread-safety-audit-GH60.md); suite de testes em 127 checks, E2E completo reverde apos integracao.",
     "mandatory":  false
 }
