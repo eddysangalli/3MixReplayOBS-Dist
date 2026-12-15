@@ -27,12 +27,16 @@
         switching. Create everything from scratch with one command:
           -VideoDir D:\VMIX\marcados -StingerPath D:\stingers\meu-stinger.mp4
     Based on the proven QA collection template (OBS 33 format).
-  - Appends channel presets to %APPDATA%\3MixReplayOBS\state.txt:
+  - Writes channel presets to %APPDATA%\3MixReplayOBS\state.txt:
       channel|<idx>|<CAMname>|<CAMname>|1|0     (armed)
     The plugin attaches its capture filter automatically on load.
-    A timestamped backup of state.txt is written first.
-  - OBS must be CLOSED. Nothing is deleted; re-running just rewrites the
-    collection and appends the preset again (later lines win in the plugin).
+    A timestamped backup of state.txt is written first. The preset is
+    IDEMPOTENT (GH#70): it lives in a marker-delimited block that is
+    REPLACED on re-run (legacy appended blocks are stripped once; user
+    settings lines are preserved), so stale channels never pile up.
+  - OBS must be CLOSED. Re-running rewrites the collection (previous file
+    backed up) and replaces the preset block. Name collisions after
+    sanitizing the video file names fail early with exit code 1.
 
   Note: the loops are NOT synchronized with each other. If the files have
   the same duration and start together they stay roughly aligned.
@@ -74,6 +78,30 @@ foreach ($v in $videos) {
 }
 Write-Host "Videos ($($videos.Count)):" -ForegroundColor Cyan
 for ($i = 0; $i -lt $videos.Count; $i++) { Write-Host "  CAM$($i+1) [$($camNames[$i])] <- $($videos[$i].FullName)" }
+
+# GH#70: fail on name collisions BEFORE writing anything. Two files that
+# sanitize to the same camera name (e.g. "CAM 1.mp4" and "CAM#1.mp4" both
+# become "CAM_1"), an empty name, or a name reserved by the generated
+# collection (LIVE/REPLAY scenes, replay sources, "Camera N" scenes)
+# would silently corrupt the collection/state.
+$reservedNames = @('LIVE', 'REPLAY', '3Mix Replay A', '3Mix Replay B', '3Mix Replay Program')
+$collision = $false
+if ($camNames | Where-Object { [string]::IsNullOrWhiteSpace($_) }) {
+    Write-Host "Colisao: nome de camera vazio apos sanitizar um dos arquivos." -ForegroundColor Red
+    $collision = $true
+}
+$dupGroups = @($camNames | Group-Object { $_.ToLowerInvariant() } | Where-Object { $_.Count -gt 1 })
+foreach ($g in $dupGroups) {
+    Write-Host "Colisao de nomes: '$($g.Name)' vem de mais de um arquivo ($($g.Group -join ', ')). Renomeie os videos e rode de novo." -ForegroundColor Red
+    $collision = $true
+}
+foreach ($n in $camNames) {
+    if ($reservedNames -contains $n -or $n -match '^Camera [1-8]$') {
+        Write-Host "Colisao de nomes: '$n' e reservado pela colecao gerada (cena/fonte). Renomeie o arquivo e rode de novo." -ForegroundColor Red
+        $collision = $true
+    }
+}
+if ($collision) { exit 1 }
 
 $scenesDir = if ($ObsScenesDirOverride) { $ObsScenesDirOverride } else { Join-Path $env:APPDATA "obs-studio\basic\scenes" }
 $collectionPath = Join-Path $scenesDir "$CollectionName.json"
@@ -593,6 +621,7 @@ for ($i = 0; $i -lt $videos.Count; $i++) {
     $s.uuid = NewUuid
     $camUuids[$camNames[$i]] = $s.uuid
     $s.settings.local_file = $videos[$i].FullName
+    $s.settings.hw_decode = $true
     $s.settings.looping = $true
     $s.settings.restart_on_activate = $true
     $s.enabled = $true
@@ -631,6 +660,7 @@ $newSources += $scene
 # REPLAY scene: only the replay Program source (mirrors Player A), fullscreen.
 $replayScene = CloneObj $sceneTpl
 $replayScene.name = 'REPLAY'
+$replayScene.uuid = NewUuid # GH#70: scene clone must not duplicate LIVE's uuid
 $pit = CloneObj $replayItemTpl
 $pit.name = '3Mix Replay Program'
 $pit.source_uuid = $replayUuids['3Mix Replay Program']
@@ -696,21 +726,47 @@ $jsonText = $tpl | ConvertTo-Json -Depth 30
 [IO.File]::WriteAllText($collectionPath, $jsonText, (New-Object Text.UTF8Encoding($false)))
 Write-Host "Colecao escrita: $collectionPath" -ForegroundColor Green
 
-# ---- plugin state preset (arm cameras) ----
+# ---- plugin state preset (arm cameras; idempotent, GH#70) ----
+# The preset lives in a marker-delimited block that is REPLACED on every run
+# (appending forever left stale armed channels behind when the camera set
+# shrank). Legacy blocks from older versions (comment + preset-shaped lines,
+# no markers) are stripped once. All other user lines are preserved.
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+$beginMarker = '# --- preset make-replay-test-collection ---'
+$endMarker = '# --- /preset make-replay-test-collection ---'
+$block = @($beginMarker, "# preset make-replay-test-collection $(Get-Date -Format yyyyMMdd-HHmmss) src=$VideoDir")
+for ($i = 0; $i -lt $camNames.Count; $i++) {
+    $block += "channel|$i|$($camNames[$i])|$($camNames[$i])|1|0"
+}
+$block += "liveScene|LIVE"
+$block += "setting|replaySceneName|REPLAY"
+$block += "setting|autoReturnToLive|1"
+if ($StingerPath) { $block += "setting|stingerTransitionName|3Mix Stinger" }
+$block += $endMarker
+
+$existing = @()
 if (Test-Path $statePath) {
     Copy-Item $statePath ($statePath + ".bak-" + (Get-Date -Format yyyyMMdd-HHmmss)) -Force
+    $existing = @([IO.File]::ReadAllLines($statePath, (New-Object Text.UTF8Encoding($false))))
 }
-$lines = @()
-$lines += "# preset make-replay-test-collection $(Get-Date -Format yyyyMMdd-HHmmss) src=$VideoDir"
-for ($i = 0; $i -lt $camNames.Count; $i++) {
-    $lines += "channel|$i|$($camNames[$i])|$($camNames[$i])|1|0"
+$kept = @()
+$mode = 0 # 0=keep, 1=inside marked block, 2=inside legacy block (conditional)
+foreach ($line in $existing) {
+    $t = $line.Trim()
+    if ($mode -eq 1) {
+        if ($t -eq $endMarker) { $mode = 0 }
+        continue
+    }
+    if ($mode -eq 2) {
+        if ($line -match '^(channel\|\d+\|[^|]+\|[^|]+\|1\|0|liveScene\|.*|setting\|replaySceneName\|REPLAY|setting\|autoReturnToLive\|1|setting\|stingerTransitionName\|3Mix Stinger)$') { continue }
+        $mode = 0
+    }
+    if ($t -eq $beginMarker) { $mode = 1; continue }
+    if ($line -match '^# preset make-replay-test-collection ') { $mode = 2; continue }
+    $kept += $line
 }
-$lines += "liveScene|LIVE"
-$lines += "setting|replaySceneName|REPLAY"
-$lines += "setting|autoReturnToLive|1"
-if ($StingerPath) { $lines += "setting|stingerTransitionName|3Mix Stinger" }
-[IO.File]::AppendAllText($statePath, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
-Write-Host "Preset aplicado em $statePath (cameras armadas)" -ForegroundColor Green
+$outLines = @($kept) + @($block)
+[IO.File]::WriteAllLines($statePath, [string[]]$outLines, (New-Object Text.UTF8Encoding($false)))
+Write-Host "Preset aplicado em $statePath (cameras armadas; bloco anterior substituido, demais linhas preservadas)" -ForegroundColor Green
 
 Write-Host "`nPronto. Abra o OBS, escolha a colecao '$CollectionName' no menu Colecao de cenas (topo),`ndepois abra Paineis > 3Mix Replay: as cameras ja vem ARMADAS (mapeadas).`nO buffer comeca DESLIGADO por padrao: aperte o botao REC no topo do dock (BUFFER PARADO -> GRAVANDO),`nespere encher alguns segundos, marque um lance e aperte TAKE. Corte entre Camera 1..N no OBS a vontade." -ForegroundColor Green

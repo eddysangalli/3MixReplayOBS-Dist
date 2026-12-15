@@ -25,6 +25,13 @@
   %LOCALAPPDATA%\3MixReplay-backup-legacy\<timestamp>\ and renames the
   legacy DLLs to .bak-legacy so OBS loads only the new copies.
 
+  Safety (GH#70): every copied file is SHA256-verified against its source
+  BEFORE any legacy DLL is renamed (mismatch = migration aborted for that
+  plugin, legacy untouched, exit code 1); a destination file NEWER than the
+  source is never overwritten (if the main DLL destination is newer, the
+  whole plugin is skipped as already migrated). -BackupRootOverride exists
+  for fake-tree tests.
+
   REPAIR phase: scans C:\ProgramData\obs-studio\plugins\ for folders whose
   root DLL basename differs from the folder name and renames/merges them
   to the correct name. This fixes machines where an older version of this
@@ -45,7 +52,9 @@
 param(
     [switch]$Apply,
     [string]$ObsDirOverride = "",
-    [string]$NewRootOverride = ""
+    [string]$NewRootOverride = "",
+    [string]$BackupRootOverride = "",
+    [string]$AppDataPluginsOverride = ""
 )
 
 $ErrorActionPreference = "Continue"
@@ -55,6 +64,7 @@ if ($ObsDirOverride) { $ObsDefault = $ObsDirOverride }
 $NewRoot = "C:\ProgramData\obs-studio\plugins"
 if ($NewRootOverride) { $NewRoot = $NewRootOverride }
 $BackupRoot = Join-Path $env:LOCALAPPDATA "3MixReplay-backup-legacy\$(Get-Date -Format yyyyMMdd-HHmmss)"
+if ($BackupRootOverride) { $BackupRoot = $BackupRootOverride }
 
 function Test-IsAdmin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -83,6 +93,38 @@ function Get-MainDll($Dlls, [string]$FolderHint) {
     return $null
 }
 
+# GH#70: plan counters (dry-run completeness) + hash-failure count (exit code).
+$script:planRepair = 0
+$script:planMigrate = 0
+$script:planDisable = 0
+$script:hashFailures = 0
+
+# Copy payload files to $DestDir (backing up each source first), skipping any
+# file whose destination already exists NEWER than the source (never
+# overwrite a newer destination), then SHA256-verify every copied file
+# against its source. Returns $true only when every copied file verifies.
+# Callers must NOT rename/remove any legacy original when this returns $false.
+function Copy-Checked($Files, [string]$DestDir, [string]$BackupPrefix) {
+    $ok = $true
+    foreach ($f in $Files) {
+        Copy-Item $f.FullName (Join-Path $BackupRoot ($BackupPrefix + $f.Name)) -Force -ErrorAction SilentlyContinue
+        $dst = Join-Path $DestDir $f.Name
+        if ((Test-Path $dst -PathType Leaf) -and ((Get-Item $dst).LastWriteTime -gt $f.LastWriteTime)) {
+            Write-Host "    [destino mais novo, mantido] $($f.Name)" -ForegroundColor Yellow
+            continue
+        }
+        Copy-Item $f.FullName $dst -Force -ErrorAction SilentlyContinue
+        $hSrc = $null; $hDst = $null
+        try { $hSrc = (Get-FileHash $f.FullName -Algorithm SHA256).Hash } catch {}
+        try { if (Test-Path $dst -PathType Leaf) { $hDst = (Get-FileHash $dst -Algorithm SHA256).Hash } } catch {}
+        if (-not $hSrc -or -not $hDst -or ($hSrc -ne $hDst)) {
+            Write-Host "    [ERRO hash] $($f.Name): copia nao confere com a origem (SHA256); legado NAO sera renomeado." -ForegroundColor Red
+            $ok = $false
+        }
+    }
+    return $ok
+}
+
 # ---------------------------------------------------------------- repair ---
 # Folders already in the NEW root but named after the legacy folder instead
 # of the main DLL basename (older script versions). OBS 33 ignores them.
@@ -94,14 +136,18 @@ if (Test-Path $NewRoot) {
         if (-not $main) { continue }
         if ($main.BaseName -ieq $dir.Name) { continue }  # already correct
         $destDir = Join-Path $NewRoot $main.BaseName
+        $script:planRepair++
         Write-Host "  [REPARO] $($dir.Name) -> $($main.BaseName)  (principal=$($main.Name))" -ForegroundColor Magenta
         if ($Apply) {
             New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
             if (Test-Path $destDir) {
-                # Correct folder already exists: merge payload into it, keep old folder aside.
-                Get-ChildItem -Path $dir.FullName -File | ForEach-Object {
-                    Copy-Item $_.FullName (Join-Path $BackupRoot ("$($dir.Name)-" + $_.Name)) -Force
-                    Copy-Item $_.FullName (Join-Path $destDir $_.Name) -Force
+                # Correct folder already exists: merge payload into it (hash-checked,
+                # newer destinations kept), keep old folder aside only on success.
+                $merged = Copy-Checked @(Get-ChildItem -Path $dir.FullName -File) $destDir "$($dir.Name)-"
+                if (-not $merged) {
+                    $script:hashFailures++
+                    Write-Host "    [REPARO ABORTADO] hash nao confereu; pasta antiga mantida em $dir" -ForegroundColor Red
+                    continue
                 }
                 $srcData = Join-Path $dir.FullName "data"
                 $dstData = Join-Path $destDir "data"
@@ -156,7 +202,7 @@ if (Test-Path $op) {
     }
 }
 # Layout D: %APPDATA%\obs-studio\plugins\<Folder>\bin\64bit (legacy user)
-$appPlugins = Join-Path $env:APPDATA "obs-studio\plugins"
+$appPlugins = if ($AppDataPluginsOverride) { $AppDataPluginsOverride } else { Join-Path $env:APPDATA "obs-studio\plugins" }
 if (Test-Path $appPlugins) {
     foreach ($dir in @(Get-ChildItem -Directory $appPlugins -ErrorAction SilentlyContinue)) {
         $bin = Join-Path $dir.FullName "bin\64bit"
@@ -194,6 +240,7 @@ foreach ($p in $script:plugins) {
     $destDir = Join-Path $NewRoot $main.BaseName
 
     if ($p.FolderName -match 'shaderfilter' -or $main.Name -match 'shaderfilter') {
+        $script:planDisable++
         Write-Host "  [$($p.FolderName)] INCOMPATIVEL com OBS 33 (upstream parado em 2023): sera desativado (.disabled)." -ForegroundColor Yellow
         if ($Apply) {
             New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
@@ -206,17 +253,28 @@ foreach ($p in $script:plugins) {
         continue
     }
 
+    $script:planMigrate++
     Write-Host "  [$($p.FolderName)] principal=$($main.Name) -> $destDir"
     if ($p.DataDir -and (Test-Path $p.DataDir)) { Write-Host "    dados: $($p.DataDir) -> data\" }
+    # GH#70: never overwrite a NEWER destination — if the installed main DLL
+    # is newer than the legacy source, this plugin is already migrated with a
+    # newer build; skip it entirely (legacy files stay exactly as they are).
+    $destMain = Join-Path $destDir $main.Name
+    if ((Test-Path $destMain -PathType Leaf) -and ((Get-Item $destMain).LastWriteTime -gt $main.LastWriteTime)) {
+        Write-Host "    [destino mais novo que a origem: ja migrado/atualizado, pulando sem sobrescrever]" -ForegroundColor Yellow
+        continue
+    }
     if ($Apply) {
         New-Item -ItemType Directory -Force -Path $destDir | Out-Null
         New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
         # copy payload: ALL bin files go to the new plugin root (helpers alongside main DLL).
         # Flat layout (OnlyDll): copy only that one DLL.
         $payload = if ($p.OnlyDll) { @($p.Dlls) } else { @(Get-ChildItem -Path $p.BinDir -File) }
-        foreach ($f in $payload) {
-            Copy-Item $f.FullName (Join-Path $BackupRoot ("$($p.FolderName)-" + $f.Name)) -Force
-            Copy-Item $f.FullName (Join-Path $destDir $f.Name) -Force
+        $copied = Copy-Checked $payload $destDir "$($p.FolderName)-"
+        if (-not $copied) {
+            $script:hashFailures++
+            Write-Host "    [MIGRACAO ABORTADA] hash nao confereu; legado mantido intocado em $($p.BinDir)" -ForegroundColor Red
+            continue
         }
         if ($p.DataDir -and (Test-Path $p.DataDir)) {
             $destData = Join-Path $destDir "data"
@@ -236,9 +294,14 @@ foreach ($p in $script:plugins) {
     }
 }
 if (-not $Apply) {
-    Write-Host "`nDRY-RUN: nada foi movido. Rode com -Apply (OBS fechado) para migrar/reparar." -ForegroundColor Cyan
+    Write-Host "`nPLANO: $($script:planRepair) reparo(s), $($script:planMigrate) migracao(oes), $($script:planDisable) desativacao(oes)." -ForegroundColor Cyan
+    Write-Host "DRY-RUN: nada foi movido. Rode com -Apply (OBS fechado) para migrar/reparar." -ForegroundColor Cyan
 } else {
     Write-Host "`nPronto. Abra o OBS e confira em Ferramentas > Gerenciador de Plugins: sem selo 'Legado'." -ForegroundColor Green
     Write-Host "Backup desta execucao: $BackupRoot"
     Write-Host "Para desfazer uma migracao: apague a pasta nova em $NewRoot, restaure do backup e renomeie .bak-legacy para .dll."
+    if ($script:hashFailures -gt 0) {
+        Write-Host "ATENCAO: $($script:hashFailures) plugin(s) com falha de verificacao por hash - legado mantido intocado (ver acima)." -ForegroundColor Red
+        exit 1
+    }
 }
