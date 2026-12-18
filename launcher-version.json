@@ -1,9 +1,9 @@
 ﻿{
-  "channel": "launcher",
-  "version": "1.0.0-preview",
-  "url": "",
-  "sha256": "",
-  "changelog": "Launcher 1.0.0 Preview: centro de instalacao/atualizacao (canais Stable/Beta, deteccao de OBS/plugin, Runtime Manager). Candidata de homologacao privada - nao disponivel como release publica.",
-  "status": "preview",
-  "note": "Executavel disponivel para homologacao privada no repositorio privado. Release publica pendente de gates de seguranca/licenciamento (#65) e aprovacao do proprietario."
+    "channel":  "launcher",
+    "version":  "1.0.0-preview",
+    "url":  "",
+    "sha256":  "58A9CCF4B68DCE0D7AECD7C573F0D1D0C36794642DE822E367273AAB469362AB",
+    "changelog":  "Launcher 1.0.0 Preview: centro de instalacao/atualizacao (canais Stable/Beta, deteccao de OBS/plugin, Runtime Manager). Candidata de homologacao privada - nao disponivel como release publica.",
+    "status":  "preview",
+    "note":  "Executavel disponivel para homologacao privada no repositorio privado. Release publica pendente de gates de seguranca/licenciamento (#65) e aprovacao do proprietario."
 }
