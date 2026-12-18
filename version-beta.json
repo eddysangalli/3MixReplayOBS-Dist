@@ -1,0 +1,7 @@
+{
+  "channel": "beta",
+  "version": "0.4.10",
+  "url": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v0.4.10/3MixReplayOBS-0.4.10-windows-x64.zip",
+  "sha256": "73975D77D7A56D526A8B2CD597FF144EA99A3CCF8DE604D65B7D9EF1F62D2301",
+  "changelog": "Beta/Preview 0.4.10: worker --selftest real, Runtime Manager v2.1, CapacityProfile calibrado por medicao, correcoes de cor/codec e setup de runtimes IA. Requer OBS 33.0.0+."
+}

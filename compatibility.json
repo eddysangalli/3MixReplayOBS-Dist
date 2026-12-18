@@ -1,0 +1,27 @@
+{
+  "channel": "compatibility",
+  "version": "1.0.0",
+  "url": "",
+  "sha256": "",
+  "changelog": "Matriz de compatibilidade OBS x 3Mix x driver.",
+  "obs": "33.0.0",
+  "threemix": [
+    "0.3.6",
+    "0.4.10"
+  ],
+  "driver": "NVIDIA 581.57+",
+  "matrix": [
+    {
+      "obs": "33.0.0",
+      "threemix": "0.3.6",
+      "driver": "NVIDIA 581.57+",
+      "status": "supported"
+    },
+    {
+      "obs": "33.0.0",
+      "threemix": "0.4.10",
+      "driver": "NVIDIA 581.57+",
+      "status": "supported"
+    }
+  ]
+}
