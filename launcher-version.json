@@ -1,7 +1,9 @@
-{
+﻿{
   "channel": "launcher",
-  "version": "1.0.0",
-  "url": "https://github.com/eddysangalli/3MixReplayOBS-Dist/releases/download/v1.0.0/3MixReplayOBS-Launcher.exe",
-  "sha256": "07E31AF6BE6C422D6D347134A8049EFBAE2C7F1BF7F0AEEF687FCD476DF66D08",
-  "changelog": "Launcher 1.0.0: centro de instalacao/atualizacao (canais Stable/Beta, deteccao de OBS/plugin, Runtime Manager)."
+  "version": "1.0.0-preview",
+  "url": "",
+  "sha256": "",
+  "changelog": "Launcher 1.0.0 Preview: centro de instalacao/atualizacao (canais Stable/Beta, deteccao de OBS/plugin, Runtime Manager). Candidata de homologacao privada - nao disponivel como release publica.",
+  "status": "preview",
+  "note": "Executavel disponivel para homologacao privada no repositorio privado. Release publica pendente de gates de seguranca/licenciamento (#65) e aprovacao do proprietario."
 }
